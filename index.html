@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>并谱 · 合奏分谱台</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="pitch.js"></script>
+<script defer src="score.js"></script>
+<script defer src="book.js"></script>
+<script defer src="layout.js"></script>
+<script defer src="sheet.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div id="desk">
+  <header><div class="top">
+    <div class="brand"><svg width="35" height="38" viewBox="0 0 36 38" aria-hidden="true">
+      <g fill="none" stroke="#ff8b61" stroke-width="3.5" stroke-linecap="round"><path d="M9 26V8l18-4v18M9 15l18-4"/></g>
+      <g fill="#ff8b61" transform="rotate(-16 18 20)"><ellipse cx="4" cy="26" rx="6" ry="4.5"/><ellipse cx="22" cy="27" rx="6" ry="4.5"/></g>
+    </svg>并谱</div><span class="tagline">合奏分谱台</span>
+    <nav>
+      <button id="guide">写谱说明</button><button id="file">打开</button>
+      <button id="save">保存底稿</button><button id="issue" class="accent">发谱与打印 <span>↗</span></button>
+    </nav>
+  </div></header>
+  <main>
+    <div class="doc">
+      <div><input id="title" maxlength="100" aria-label="曲名" placeholder="输入曲名" autocomplete="off">
+        <span id="state"></span></div>
+      <div class="key"><label>底稿写法<select id="origin"></select></label><label>全曲移调<select id="key"></select></label></div>
+    </div>
+    <div class="columns">
+      <aside>
+        <section class="players">
+          <div class="row"><h2>乐手与夹位</h2><button id="add">＋ 乐手</button></div>
+          <div id="parts"></div>
+          <p>各行弹出的音高相同。首行始终按实音显示。</p>
+        </section>
+        <section class="editor">
+          <div class="row"><h2>和弦底稿</h2><button id="notation">语法示例</button></div>
+          <textarea id="lyrics" aria-label="方括号歌词底稿" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+          <div class="row"><span id="stats"></span><button id="demo">还原示例</button></div>
+        </section>
+      </aside>
+      <section class="paper">
+        <div class="preview"><h2>排练预览</h2><select id="view" aria-label="选择预览声部"></select></div>
+        <div id="note" class="notation"></div>
+        <div id="fault" role="alert" hidden><h2>请先检查底稿</h2><p></p><button id="locate">跳到出错处</button></div>
+        <div class="notation" id="staff"></div>
+        <div class="foot">数字对应底稿行号　·　↳ 表示续行　·　仅保存在当前页，离开前请下载底稿</div>
+      </section>
+    </div>
+  </main>
+  <dialog id="dialog" aria-labelledby="dtitle">
+    <div class="row"><h2 id="dtitle"></h2><button id="close" aria-label="关闭">×</button></div>
+    <div id="body"></div>
+    <div id="error" role="alert"></div>
+    <div id="buttons"></div>
+  </dialog>
+</div>
+<div id="print"></div>
+</body></html>

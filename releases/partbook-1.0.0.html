@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XyDEN38UeSi5mM8xSpTAwuJAXJzzeCV6fVkVktR/5ts=' 'sha256-URkobErAFN27YktC+UhMee0O+mutwo0mfimpdMt0CMw=' 'sha256-Aur0SF/51YRLm0ISAWReVzuenXmPnNH7OliIPPkayXo=' 'sha256-HSep4Y14J1q7sJ6NAWQUzUSLQY/my5ZDhJKBmqsHZ6I=' 'sha256-A7GadcAD3V90IrSgyE7ioK+t+9Y35q+ZUmWEQp4HTng=' 'sha256-LM275STTuwN5+Rdq6xk6QtV4GMbfTkjwC5sTGoCBsrs='; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>并谱 · 合奏分谱台</title>
+<style>
+:root{--ink:#272233;--paper:#fffefa;--line:#e1dcd6;--gray:#716b70;--accent:#ff946c;--faint:#f6f3ed}
+*{box-sizing:border-box}
+[hidden],#print{display:none!important}
+body{margin:0;min-height:100vh;background:#efede8;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink)}
+header{background:#272235;color:#fff}
+.top,main{width:min(94%,1490px);margin:auto}
+.top,.brand,nav,.doc,.doc>div,.key,.key label,.row,.preview,.speaker,#buttons,.toolbar{display:flex;align-items:center;gap:12px}
+.top{height:71px;gap:22px}.brand{font-size:23px;font-weight:750;letter-spacing:.09em;gap:7px}
+.tagline{color:#dfdce7;padding-left:21px;border-left:1px solid #524b63}
+nav{margin-left:auto;gap:8px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #d9d4d6;border-radius:7px;background:white;min-width:0;padding:7px 10px;line-height:1.5;font-size:13px}
+button,select,label.file{cursor:pointer}
+button{white-space:nowrap;font-weight:550;transition:background .12s}
+button:hover{background:#f3efe9}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,label.file:focus-within{outline:3px solid #c46646;outline-offset:2px}
+nav button{background:transparent;padding:8px 15px;color:#faf7fc;border-color:#71697d}
+nav button:hover{background:#3b334d}
+nav #guide{border-color:transparent;color:#e7e1ed}
+button.accent{background:var(--accent);border-color:var(--accent);color:#271c1b;font-weight:650}button.accent:hover{background:#ffa980}
+.accent span{margin-left:10px}
+.doc,.row,.preview{justify-content:space-between}
+.doc{flex-wrap:wrap;gap:14px;margin:23px 0 20px}
+.doc>div:first-child{gap:12px;min-width:0}
+#title{background:transparent;font-size:clamp(22px,2.3vw,32px);font-weight:680;padding:0 4px 2px 0;width:var(--w,6em);max-width:min(60vw,560px);border-color:transparent;border-radius:0;min-width:4em;text-overflow:ellipsis;letter-spacing:-.025em}
+#title:hover,#title:focus{border-bottom-color:#968995}
+#state{white-space:nowrap;border-radius:99px;font-size:12px;padding:3px 11px;background:#e4ded5;color:#635958}
+.key{flex-wrap:wrap}.key label{color:#625966;gap:9px;font-size:13px}
+.key select{color:var(--ink);border-color:#d6d0c9;background:#fcfbf8;min-width:112px;font-weight:550}
+.columns{display:grid;grid-template-columns:minmax(376px,34%) minmax(0,1fr);align-items:start;gap:22px;padding-bottom:40px}
+h2,h3,p{margin:0}h2{font-size:16px;letter-spacing:.01em}h3{font-size:15px}
+aside{display:grid;gap:17px;min-width:0}
+aside section,.paper{border:1px solid var(--line);border-radius:13px;background:var(--paper);box-shadow:0 3px 8px #33254106}
+aside section{padding:15px 19px}
+aside button,#close{font-size:13px;color:#694c57;min-height:31px;background:none;border-color:transparent;padding:4px 7px}
+aside button:hover,#close:hover{background:#f4ebe5}
+aside button#add{border-color:#dcd6d1}
+.speaker{gap:7px;margin-top:11px}.speaker b{border:1px solid;font:600 14px/22px Consolas,monospace;min-width:23px;text-align:center;border-radius:6px}
+.speaker input{flex:1 1 30px;width:0}.speaker select,.speaker input{padding:7px}
+.speaker select[data-capo]{width:93px}.speaker select[data-spell]{width:67px}
+.speaker button{font-size:20px;width:26px;line-height:1;padding:2px;color:#746673}
+.speaker button:disabled{visibility:hidden}
+.players p,.editor .row:last-child,.foot{font-size:12px;color:var(--gray)}
+.players p{margin:13px 0 1px}
+.editor{padding-bottom:10px}
+#lyrics{resize:vertical;display:block;width:100%;min-height:230px;height:clamp(320px,42vh,560px);font:14px/1.85 Consolas,"Microsoft YaHei",monospace;padding:13px 14px;tab-size:2;background:#f9f7f2;border-color:var(--line);border-radius:8px;margin:12px 0 5px;caret-color:#c33e25}
+.editor .row:last-child button{font-size:12px}.editor .row:last-child{flex-wrap:wrap}
+.paper{overflow:hidden;min-width:0}
+.preview{padding:14px 25px;border-bottom:1px solid var(--line)}
+#view{font-weight:550;max-width:65%;background:#faf8f3}
+#note{padding:14px 26px;border-bottom:1px dashed #ded5d0;background:#fcf9f3}
+#staff{margin:17px 28px 22px;min-height:170px}
+#staff .nl:hover{background:#f9f5ed}
+#staff:empty,#note:empty{display:none}
+.foot{border-top:1px solid var(--line);padding:16px 23px}
+#fault{margin:28px;padding:18px;border:1px solid #eabaaa;background:#fff3eb;color:#8a3821;border-radius:9px}
+#fault p{margin:12px 0;overflow-wrap:anywhere}
+dialog{width:min(510px,calc(100% - 28px));padding:0;border:0;border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 15px 50px #1e133944}
+dialog[open]{display:flex;flex-direction:column;max-height:93dvh}
+dialog::backdrop{background:#241c34aa}
+dialog>.row,#buttons{padding:13px 21px;border-bottom:1px solid var(--line)}
+#close{font-size:20px;line-height:1}
+#body{min-height:0;overflow:auto;padding:20px 23px;color:#544854}
+#body p{line-height:1.75;margin-bottom:12px}#body p:last-child{margin-bottom:0}
+#body h3{color:var(--ink);margin-bottom:5px}
+#body label{display:block;margin-top:13px;color:var(--ink)}
+#body select{display:block;width:100%;margin-top:7px}
+#body pre{white-space:pre-wrap;font:14px/1.7 Consolas,monospace;background:#efeae5;color:#322839;padding:10px;border-radius:7px}
+#body input[type=file]{width:100%;margin:6px 0 10px}
+#buttons{border-top:1px solid var(--line);border-bottom:none;justify-content:flex-end;flex-wrap:wrap;gap:9px}
+#error:not(:empty){padding:0 22px 14px;color:#962e19;overflow-wrap:anywhere}
+#ready:not(:empty){font-size:13px;overflow-wrap:anywhere;margin-top:15px;padding:10px 12px;border-radius:6px;color:#22645c;background:#e6f3ed}
+@media(max-width:1070px){
+ .columns{gap:14px;grid-template-columns:356px minmax(0,1fr)}
+ aside section{padding-inline:13px}.speaker{gap:5px}
+ #staff{margin-inline:14px}#note,.preview,.foot{padding-inline:16px}
+}
+@media(max-width:820px){
+ .columns{grid-template-columns:minmax(0,1fr)}.tagline{display:none}
+ aside{gap:12px}#lyrics{height:244px}.doc{margin:15px 0}
+ .top{gap:10px}nav button{padding:7px 10px}
+ .doc>div:first-child{max-width:100%}.key{width:100%;justify-content:space-between}
+}
+@media(max-width:520px){
+ .brand{font-size:19px;gap:5px}.brand svg{width:27px;height:30px}
+ .top{height:auto;flex-wrap:wrap;gap:9px;padding:12px 0}
+ nav{gap:6px}nav button{font-size:12px;padding:7px 8px}
+ .top nav{width:100%;justify-content:space-between}#guide{padding-inline:0}
+ .key{gap:8px!important}.key label{display:grid;gap:5px;flex:1}
+ .key select{width:100%;min-width:0}
+ #title{max-width:68vw}
+ .speaker b{font-size:12px;min-width:19px;line-height:19px}
+ .speaker select[data-capo]{width:77px}.speaker select[data-spell]{width:58px}
+ .speaker select,.speaker input{padding:7px 3px;font-size:12px}.speaker button{width:18px}
+ #staff{margin-inline:9px}.foot{padding:12px}
+ #fault{margin:16px}#buttons{padding:12px}#buttons button{padding-inline:8px}
+}
+@media print{#desk{display:none!important}#print{display:block!important}}
+
+</style>
+
+
+
+
+
+
+</head>
+<body>
+<div id="desk">
+  <header><div class="top">
+    <div class="brand"><svg width="35" height="38" viewBox="0 0 36 38" aria-hidden="true">
+      <g fill="none" stroke="#ff8b61" stroke-width="3.5" stroke-linecap="round"><path d="M9 26V8l18-4v18M9 15l18-4"/></g>
+      <g fill="#ff8b61" transform="rotate(-16 18 20)"><ellipse cx="4" cy="26" rx="6" ry="4.5"/><ellipse cx="22" cy="27" rx="6" ry="4.5"/></g>
+    </svg>并谱</div><span class="tagline">合奏分谱台</span>
+    <nav>
+      <button id="guide">写谱说明</button><button id="file">打开</button>
+      <button id="save">保存底稿</button><button id="issue" class="accent">发谱与打印 <span>↗</span></button>
+    </nav>
+  </div></header>
+  <main>
+    <div class="doc">
+      <div><input id="title" maxlength="100" aria-label="曲名" placeholder="输入曲名" autocomplete="off">
+        <span id="state"></span></div>
+      <div class="key"><label>底稿写法<select id="origin"></select></label><label>全曲移调<select id="key"></select></label></div>
+    </div>
+    <div class="columns">
+      <aside>
+        <section class="players">
+          <div class="row"><h2>乐手与夹位</h2><button id="add">＋ 乐手</button></div>
+          <div id="parts"></div>
+          <p>各行弹出的音高相同。首行始终按实音显示。</p>
+        </section>
+        <section class="editor">
+          <div class="row"><h2>和弦底稿</h2><button id="notation">语法示例</button></div>
+          <textarea id="lyrics" aria-label="方括号歌词底稿" spellcheck="false" autocorrect="off" autocomplete="off"></textarea>
+          <div class="row"><span id="stats"></span><button id="demo">还原示例</button></div>
+        </section>
+      </aside>
+      <section class="paper">
+        <div class="preview"><h2>排练预览</h2><select id="view" aria-label="选择预览声部"></select></div>
+        <div id="note" class="notation"></div>
+        <div id="fault" role="alert" hidden><h2>请先检查底稿</h2><p></p><button id="locate">跳到出错处</button></div>
+        <div class="notation" id="staff"></div>
+        <div class="foot">数字对应底稿行号　·　↳ 表示续行　·　仅保存在当前页，离开前请下载底稿</div>
+      </section>
+    </div>
+  </main>
+  <dialog id="dialog" aria-labelledby="dtitle">
+    <div class="row"><h2 id="dtitle"></h2><button id="close" aria-label="关闭">×</button></div>
+    <div id="body"></div>
+    <div id="error" role="alert"></div>
+    <div id="buttons"></div>
+  </dialog>
+</div>
+<div id="print"></div>
+<script>
+(function (root) {
+  "use strict";
+
+  const natural = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const accidental = { "#": 1, "♯": 1, b: -1, "♭": -1 };
+  const names = {
+    sharp: "C C# D D# E F F# G G# A A# B".split(" "),
+    flat: "C Db D Eb E F Gb G Ab A Bb B".split(" "),
+  };
+
+  // 完整的普通后缀表。空后缀为大三和弦。6/9 是后缀的一部分。
+  const plain = new Set([
+    "", "5", "6", "6/9", "7", "9", "11", "13",
+    "maj", "maj7", "maj9", "maj11", "maj13", "M", "M7", "M9", "M11", "M13",
+    "m", "m6", "m6/9", "m7", "m9", "m11", "m13", "mMaj7", "mM7", "mmaj7",
+    "min", "min6", "min7", "min9", "min11", "min13",
+    "dim", "dim7", "°", "°7", "ø", "ø7", "aug", "aug7", "+", "+7",
+    "sus", "sus2", "sus4", "7sus", "7sus2", "7sus4", "9sus4", "13sus4",
+    "add2", "add4", "add9", "add11", "add13",
+    "madd2", "madd4", "madd9", "madd11", "madd13",
+  ]);
+
+  function validSuffix(suffix) {
+    if (plain.has(suffix)) return true;
+    // 指定的七和弦及延伸和弦允许一至两个不同级数的变化音。
+    // 两种记法如 7b5#9、7(b5,#9)。变化音是相对音程，不随移调改写。
+    const base = /^(?:maj|M|min|m)?(?:7|9|11|13)/.exec(suffix);
+    if (!base) return false;
+    const tail = suffix.slice(base[0].length);
+    const changes = tail.match(/[#b♯♭](?:5|9|11|13)/g);
+    if (!changes || changes.length > 2) return false;
+    if (tail !== changes.join("") && tail !== "(" + changes.join(",") + ")") return false;
+    return changes.length === 1 || changes[0].slice(1) !== changes[1].slice(1);
+  }
+
+  function transposeNote(note, delta, spelling) {
+    const pitch = natural[note[0]] + (accidental[note[1]] || 0) + delta;
+    return names[spelling][((pitch % 12) + 12) % 12];
+  }
+
+  // 输入单个无方括号的和弦：N.C. 或 根音 + 后缀 + 可选的 /低音。
+  // 两个音名均为 A–G 加可选的单个 # b ♯ ♭。输出音名使用 ASCII，
+  // 即便 delta 为 0 也按 spelling 规范化，后缀逐字保留。
+  function shift(symbol, delta, spelling) {
+    if (!Number.isInteger(delta) || delta < -24 || delta > 24) {
+      throw new RangeError("移调量须为 -24 到 24 之间的整数半音。");
+    }
+    if (spelling !== "sharp" && spelling !== "flat") {
+      throw new RangeError("音名偏好须为 sharp（升号）或 flat（降号）。");
+    }
+    if (symbol === "N.C.") return symbol;
+    if (typeof symbol !== "string" || !symbol || symbol.length > 32 || /\s/.test(symbol)) {
+      throw new Error("请填写一个不含空白、最多 32 个字符的和弦，如 Em/G 或 N.C.。");
+    }
+    const tonic = /^[A-G][#b♯♭]?/.exec(symbol);
+    if (!tonic) throw new Error("根音请用大写 A–G，可带一个升降号，如 F#m 或 Bb。");
+    // 只有结尾的“斜线 + 完整音名”才是低音，C6/9/E 与 C6/9 都合法。
+    const bass = /\/([A-G][#b♯♭]?)$/.exec(symbol);
+    const suffix = symbol.slice(tonic[0].length, bass ? bass.index : symbol.length);
+    if (!validSuffix(suffix)) {
+      if (suffix.includes("/")) {
+        throw new Error("斜线低音只写一个音名，如 Em/G。六九和弦可写 C6/9 或 C6/9/E。");
+      }
+      throw new Error("不支持此和弦后缀。请检查升降号和音程，如 Dm7、G7(b9) 或 Asus4。");
+    }
+    return transposeNote(tonic[0], delta, spelling) + suffix +
+      (bass ? "/" + transposeNote(bass[1], delta, spelling) : "");
+  }
+
+  const api = Object.freeze({ shift });
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.PartPitch = api;
+})(globalThis);
+
+</script>
+<script>
+(function (root) {
+  'use strict';
+
+  function fail(line, column, message) {
+    const error = new SyntaxError('第 ' + line + ' 行，第 ' + column + ' 列：' + message);
+    error.line = line;
+    error.column = column;
+    throw error;
+  }
+
+  // 只在整行看起来都是和弦时提醒。不要把歌词「Am I」的首词当成和弦。
+  // 此处仅识别疑似漏写括号的内容，和弦是否合法仍由调用方校验。
+  const looseChord = /^(?:N\.C\.|[A-G][#b♯♭]?(?:maj|Maj|min|aug|dim|sus|add|omit|no|m|M|Δ|ø|°|[0-9+#b♯♭(),-]|\/9)*(?:\/[A-G][#b♯♭]?)?)$/u;
+  function checkLooseChords(source, stop) {
+    let first;
+    // G7(b5,#9) 括号内的逗号不分词。
+    for (const token of source.matchAll(/(?:\([^()]*\)|[^\s|｜‖:：,，、;；%·()])+/gu)) {
+      let word = token[0].replace(/(?:\(?[xX×]\d{1,3}\)?|\(?\d{1,3}[xX×]\)?|[/／]{2,})$/u,'');
+      if (!word) continue;
+      if (/^(?:\[[^\]]+\])+$/.test(word)) continue;
+      if (/^(?:[/—–-]+|[xX×]\d{1,3}|[𝄆𝄇]+)$/u.test(word)) continue;
+      if (word.startsWith('(') && word.endsWith(')')) word = word.slice(1,-1);
+      if (!looseChord.test(word)) return;
+      if (!first) first = {index:token.index,word};
+    }
+    if (first) stop(first.index, '和弦需要方括号，请写成 [' + first.word + ']。');
+  }
+
+  function parse(text, validate) {
+    if (typeof text !== 'string') throw new TypeError('底稿需要是文本。');
+    if (typeof validate !== 'function') throw new TypeError('请提供和弦校验函数。');
+    const rows = text.split(/\r\n?|\n/, 401);
+    if (rows.length > 400) fail(401, 1, '底稿最多 400 行，请拆分成多份。');
+    let total = 0;
+    const result = rows.map((source, index) => {
+      const line = index + 1;
+      // 扫描下标以 UTF-16 为单位。对外用从 1 开始的 Unicode 码点列号。
+      const stop = (offset, message) => fail(line, Array.from(source.slice(0, offset)).length + 1, message);
+      if (source.length > 720 || (source.length > 360 && Array.from(source).length > 360)) {
+        fail(line, 361, '每行最多 360 字，请换行。');
+      }
+      const control = source.search(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u);
+      if (control >= 0) stop(control, '请移除控制字符，制表符可用空格代替。');
+      const directive = source.search(/[{}｛｝]/);
+      if (directive >= 0) stop(directive, '不支持花括号或指令，段名请写成「# 主歌」。');
+      const wide = source.search(/[［］【】]/);
+      if (wide >= 0) stop(wide, '和弦请使用半角方括号，例如 [Am]。');
+      if (!source.trim()) return { line, type: 'blank' };
+      if (source.startsWith('# ')) {
+        const bracket = source.search(/[\[\]]/);
+        if (bracket >= 0) stop(bracket, '段名不能包含方括号，请将和弦移至下一行。');
+        const text = source.slice(2).trim();
+        if (!text) stop(2, '请在 # 后填写段名，例如「# 主歌」。');
+        return { line, type: 'section', text };
+      }
+
+      const cells = [];
+      let start = 0;
+      let symbol = '';
+      let count = 0;
+      for (let i = 0; i < source.length; i++) {
+        if (source[i] === ']') stop(i, '多余的 ]，请检查方括号是否成对。');
+        if (source[i] !== '[') continue;
+        if (i > start || symbol) cells.push({ symbol, text: source.slice(start, i) });
+        let end = i + 1;
+        while (end < source.length && source[end] !== ']') {
+          if (source[end] === '[') stop(end, '方括号不能嵌套，请写成 [C][G]。');
+          end++;
+        }
+        if (end === source.length) stop(i, '缺少配对的 ]，请补全和弦。');
+        symbol = source.slice(i + 1, end);
+        if (!symbol) stop(i + 1, '方括号内请填写和弦，例如 [C]。');
+        const space = symbol.search(/\s/u);
+        if (space >= 0) stop(i + 1 + space, '和弦内不能有空格，多个和弦请分写成 [C][G]。');
+        if (++count > 40) stop(i, '每行最多 40 个和弦，请换行。');
+        if (++total > 1500) stop(i, '底稿最多 1500 个和弦，请拆分成多份。');
+        try {
+          validate(symbol);
+        } catch (error) {
+          const hint = error && error.message ? error.message : '请检查和弦拼写。';
+          stop(i + 1, '无法识别和弦 [' + symbol + ']。' + hint);
+        }
+        const looseBass = /^\s*[/／]\s*[A-G][#b♯♭]?(?![A-Za-z])/u.exec(source.slice(end + 1));
+        if (looseBass) stop(end + 1, '低音也要写在方括号内，例如 [C/E]。');
+        start = end + 1;
+        i = end;
+      }
+      cells.push({ symbol, text: source.slice(start) });
+      checkLooseChords(source, stop);
+      return { line, type: 'lyric', cells };
+    });
+    if (!total) fail(1, 1, '请在底稿中至少添加一个和弦，例如 [C]。');
+    return result;
+  }
+
+  const api = Object.freeze({ parse });
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.PartScore = api;
+})(globalThis);
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const node=typeof module==='object'&&module.exports;
+  const P=node?require('./pitch.js'):PartPitch;
+  const S=node?require('./score.js'):PartScore;
+  const fail=message=>{throw new Error(message);};
+  function lineText(value,label,limit){
+    if(typeof value!=='string'||!value.trim()||Array.from(value).length>limit||
+      /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value))fail(label+'须为 1 至 '+limit+' 个可见字符。');
+    return value.trim();
+  }
+  function integer(x,min,max,label){
+    if(!Number.isInteger(x)||x<min||x>max)fail(label+'须为 '+min+' 至 '+max+' 的整数。');
+    return x;
+  }
+  function normalize(input){
+    if(input?.format!=='partbook/1')fail('请打开并谱 1 的工程文件。');
+    const title=lineText(input.title,'曲名',50);
+    const origin=integer(input.origin,0,11,'底稿夹位');
+    const key=integer(input.key,-6,6,'全曲移调');
+    if(!Array.isArray(input.parts)||input.parts.length<1||input.parts.length>5)fail('请保留实音行，最多添加四位乐手。');
+    const names=new Set();
+    const parts=input.parts.map((v,i)=>{
+      const name=lineText(v?.name,'第 '+(i+1)+' 行乐手名',16);
+      if(names.has(name))fail('有两位乐手同名，请区分。');
+      names.add(name);
+      const capo=integer(v.capo,0,i?11:0,i?'乐手夹位':'实音参考夹位');
+      const spelling=v.spelling;
+      if(spelling!=='sharp'&&spelling!=='flat')fail('请选择升号或降号。');
+      return {name,capo,spelling};
+    });
+    if(typeof input.text!=='string')fail('底稿须为文本。');
+    return {format:'partbook/1',title,origin,key,parts,text:input.text};
+  }
+  function arrange(input){
+    const project=normalize(input);
+    const {parts,origin,key}=project;
+    const lines=S.parse(project.text,chord=>P.shift(chord,0,'sharp'));
+    let count=0;
+    const seen=new Map();
+    for(const line of lines){
+      if(line.type!=='lyric')continue;
+      for(const cell of line.cells){
+        if(!cell.symbol){cell.voices=[];continue;}
+        count++;
+        if(!seen.has(cell.symbol)){
+          const notes=parts.map(part=>P.shift(cell.symbol,origin+key-part.capo,part.spelling));
+          seen.set(cell.symbol,notes);
+        }
+        cell.voices=seen.get(cell.symbol);
+      }
+    }
+    return {project,lines,count};
+  }
+  const data=()=>({
+    format:'partbook/1',title:'末班渡船',origin:0,key:0,
+    parts:[
+      {name:'键盘',capo:0,spelling:'sharp'},
+      {name:'木吉他',capo:2,spelling:'sharp'},
+      {name:'尤克里里',capo:5,spelling:'sharp'}
+    ],
+    text:[
+      '# 前奏 · 轻快',
+      '[D/F#]    | [Bm7]    | [G]    | [A7]    |',
+      '',
+      '# 主歌',
+      '[D] 晚风掀开 [A/C#] 报纸一角，[Bm7] 码头的钟还 [G] 差一秒',
+      '[D/F#] 路灯把人影 [Em7] 抛给浪潮，[G] 你说靠岸时 [A7] 记得把我叫',
+      '',
+      '# 副歌 · 合唱',
+      '[G] 别急着收起 [A] 你的船票，[D] 在背面画下 [Bm7] 这座小岛',
+      '[G] 等车站醒来 [A7] 我们就到，[D] 把清晨别在 [D6/9] 外套',
+      '',
+      '# 尾奏',
+      '[G]   [A7]   | [D]   [N.C.]'
+    ].join('\n')
+  });
+  const api=Object.freeze({data,normalize,arrange});
+  if(node)module.exports=api;else globalThis.PartBook=api;
+})();
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const lyricFont='16px "Microsoft YaHei", "Segoe UI", sans-serif';
+  const chordFont='bold 16px Consolas, "Courier New", monospace';
+  const headingFont='bold 16px "Microsoft YaHei", "Segoe UI", sans-serif';
+  const fonts={lyric:lyricFont,chord:chordFont,section:headingFont};
+  function browserMeasure(){
+    const ctx=document.createElement('canvas').getContext('2d');
+    const cache=new Map();
+    return (text,type)=>{
+      const k=type+'/'+text;
+      if(cache.has(k))return cache.get(k);
+      ctx.font=fonts[type];
+      const width=Math.ceil(ctx.measureText(text).width);
+      if(cache.size<6000)cache.set(k,width);
+      return width;
+    };
+  }
+  const segments=typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh-CN',{granularity:'grapheme'}):null;
+  const split=text=>segments?Array.from(segments.segment(text),s=>s.segment):Array.from(text);
+  // Divide only runs wider than the entire staff. A chord stays above the first
+  // lyric grapheme and the remainder becomes a plain lyric continuation.
+  function chop(text,width,type,measure){
+    if(measure(text,type)<=width)return [text];
+    const parts=[],chars=split(text);
+    let start=0;
+    while(start<chars.length){
+      let end=start,high=chars.length;
+      while(end<high){
+        const mid=Math.ceil((end+high)/2);
+        if(measure(chars.slice(start,mid).join(''),type)<=width)end=mid;
+        else high=mid-1;
+      }
+      if(end===start)throw new Error('有一个字符组合超出谱面宽度，请简化歌词。');
+      if(end<chars.length){
+        for(let i=end;i>start+Math.floor((end-start)*0.65);i--){
+          if(/\s|[，。！、,.:!?]/u.test(chars[i-1])){end=i;break;}
+        }
+      }
+      parts.push(chars.slice(start,end).join(''));
+      start=end;
+    }
+    return parts;
+  }
+  function layout(book,indices,width,measure=browserMeasure()){
+    if(!Number.isFinite(width)||width<180)throw new Error('谱面过窄，请加宽窗口。');
+    const rows=[];
+    const content=Math.floor(width)-42; // line number gutter
+    const number=indices.length;
+    for(const line of book.lines){
+      const base={line:line.line,type:line.type};
+      if(line.type==='blank'){rows.push({...base,height:13});continue;}
+      if(line.type==='section'){
+        for(const text of chop(line.text,content-12,'section',measure))rows.push({...base,text,height:36});
+        continue;
+      }
+      let pieces=[],used=0,continued=false;
+      const instrumental=line.cells.every(c=>c.symbol&&/^\s*[|｜]?\s*$/.test(c.text));
+      function flush(){
+        if(!pieces.length)return;
+        const chords=pieces.some(c=>c.notes.length);
+        const lyrics=!instrumental&&pieces.some(c=>c.text.trim());
+        const height=12+(chords?number*21:0)+(lyrics?24:0);
+        rows.push({...base,pieces,continued,chords,lyrics,height});
+        pieces=[];used=0;continued=true;
+      }
+      for(const cell of line.cells){
+        const texts=instrumental?['']:chop(cell.text,content-12,'lyric',measure);
+        const bar=instrumental&&!!cell.text.trim();
+        const gap=bar?30:12;
+        for(const [i,text] of texts.entries()){
+          const notes=i||!cell.symbol?[]:indices.map(index=>cell.voices[index]);
+          const widest=Math.max(0,...notes.map(s=>Math.max(measure(s,'chord'),s.length*10)));
+          // With a very narrow viewport allow a single long chord to use
+          // a reduced text size. Never wrap a slash bass onto the lyric line.
+          const px=widest>content-gap?Math.floor(16*(content-gap)/widest):16;
+          if(px<10)throw new Error('第 '+line.line+' 行和弦过宽，请加宽谱面。');
+          const w=Math.max(measure(text,'lyric')+2,Math.ceil(widest*px/16)+(notes.length?gap:0),instrumental?75:0);
+          if(used+w>content)flush();
+          pieces.push({width:w,px,notes,text,bar});used+=w;
+        }
+      }
+      flush();
+    }
+    return rows;
+  }
+  function paginate(rows,limit){
+    if(!Number.isFinite(limit)||limit<150)throw new Error('页面高度不足。');
+    const pages=[];
+    let items=[],height=0;
+    function finish(){
+      while(items.at(-1)?.type==='blank')items.pop();
+      if(items.length)pages.push(items);
+      items=[];height=0;
+    }
+    rows.forEach((row,i)=>{
+      if(row.height>limit)throw new Error('谱行高于页面。');
+      let need=row.height;
+      if(row.type==='section'){
+        let j=i+1;
+        while(j<rows.length&&rows[j].type==='blank'&&need+rows[j].height<=limit)need+=rows[j++].height;
+        if(rows[j]?.type==='lyric')need+=rows[j].height;
+      }
+      if(height+need>limit)finish();
+      if(!items.length&&row.type==='blank')return;
+      items.push(row);height+=row.height;
+    });
+    finish();
+    return pages;
+  }
+  const api=Object.freeze({layout,paginate,browserMeasure,fonts});
+  if(typeof module==='object'&&module.exports)module.exports=api;else globalThis.PartLayout=api;
+})();
+
+</script>
+<script>
+(function(){
+  'use strict';
+  const L=PartLayout;
+  const e=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const colors=['#28233a','#bb4734','#0d706c','#6849ab','#8b5906'];
+  const sign=n=>n>0?'+'+n:String(n);
+  const role=(p,i)=>i===0?'实音':p.capo?'夹 '+p.capo+' 品':'不夹';
+  const css=`
+    .notation{font:16px/1.5 "Microsoft YaHei","Segoe UI",sans-serif;color:#28233a;text-align:left;font-variant-numeric:tabular-nums}
+    .notation *{box-sizing:border-box}
+    .nl{display:flex;width:100%;align-items:flex-start;position:relative;padding-block:6px}
+    .num{flex:0 0 29px;font:12px/21px Consolas,monospace;color:#827979;text-align:right;padding-right:8px;user-select:none}
+    .rank{flex:0 0 13px;display:grid;align-content:start}
+    .rank>i{font:600 10px/21px Consolas,monospace}
+    .pitch,.word{display:block;white-space:pre}
+    .piece{flex:none;min-width:0;position:relative}
+    .piece.bar:after{content:"";display:block;width:0;border-right:1px solid #8c8084;position:absolute;top:1px;bottom:1px;right:14px}
+    .pitch{font:${L.fonts.chord};height:21px;line-height:21px}
+    .word{font:${L.fonts.lyric};line-height:24px}
+    .sectionRow{align-items:center;padding:0;color:#614852}
+    .sectionRow strong{font:${L.fonts.section};line-height:28px;padding-left:9px;border-left:3px solid #ee8057;white-space:pre}
+    .legend{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+    .legend span{font-size:13px;line-height:22px;font-weight:600;overflow-wrap:anywhere}
+    .legend em{margin-right:6px;font:700 12px Consolas,monospace;border:1px solid;border-radius:4px;padding:0 3px}
+    .legend small{font:inherit;font-weight:400;margin-left:6px}
+    .folio{margin:0 auto;width:700px;height:1000px;display:flex;flex-direction:column;background:white;break-after:page;break-inside:avoid}
+    .folio:last-child{break-after:auto}
+    .folio-head{margin-bottom:8px;padding-bottom:7px;border-bottom:2px solid #292535}
+    .folio-head .stamp,.folio-foot{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#675b60;line-height:20px}
+    .folio-head h1{margin:3px 0 5px;font:bold 22px/29px "Microsoft YaHei","Segoe UI",sans-serif;overflow-wrap:anywhere;max-width:100%}
+    .folio-foot{margin-top:auto;border-top:1px solid #c5bfc1;padding-top:6px}
+    @page{size:A4 portrait;margin:12mm}
+    @media print{html,body{background:#fff!important;margin:0!important;padding:0!important;width:auto!important;display:block!important} .notation{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+  `;
+  function legend(book,indices){
+    return '<div class="legend">'+indices.map(i=>{
+      const p=book.project.parts[i];
+      return `<span style="color:${colors[i]}"><em>${i+1}</em>${e(p.name)}<small>${role(p,i)}</small></span>`;
+    }).join('')+'</div>';
+  }
+  function notation(rows,indices){
+    return rows.map((row,index)=>{
+      const attr=`data-line="${row.line}" style="height:${row.height}px"`;
+      const num=`<span class="num">${row.continued&&index?'↳':row.line}</span>`;
+      if(row.type==='blank')return `<div ${attr}></div>`;
+      if(row.type==='section')return `<div class="nl sectionRow" ${attr}>${num}<span class="rank"></span><strong>${e(row.text)}</strong></div>`;
+      const ranks=indices.length>1&&row.chords?indices.map(i=>`<i style="color:${colors[i]}">${i+1}</i>`).join(''):'';
+      const pieces=row.pieces.map(p=>{
+        const notes=row.chords?indices.map((i,k)=>`<b class="pitch" data-part="${i}" style="font-size:${p.px}px;color:${colors[i]}">${e(p.notes[k]||'')}</b>`).join(''):'';
+        return `<div class="piece${p.bar?' bar':''}" style="width:${p.width}px">${notes}${row.lyrics?'<span class="word">'+e(p.text)+'</span>':''}</div>`;
+      }).join('');
+      return `<div class="nl" ${attr}>${num}<span class="rank">${ranks}</span>${pieces}</div>`;
+    }).join('');
+  }
+  function context(p){
+    return (p.origin?'底稿夹 '+p.origin+' 品':'实音底稿')+'　/　'+(p.key?'全曲 '+sign(p.key)+' 半音':'原调');
+  }
+  function pages(book,mode){
+    const p=book.project;
+    const all=p.parts.map((_,i)=>i);
+    const sets=mode==='each'?all.map(i=>[i]):mode==='all'?[all]:[[Number(mode)]];
+    const measure=L.browserMeasure();
+    return sets.map(indices=>{
+      const sheets=L.paginate(L.layout(book,indices,700,measure),775);
+      const series=indices.length>1?'合奏对照':'独立分谱';
+      const head=legend(book,indices);
+      return sheets.map((rows,j)=>`<section class="folio notation" data-parts="${indices.join(',')}">
+        <div class="folio-head"><div class="stamp"><span>并谱　·　${series}</span><span>${context(p)}</span></div>
+        <h1>${e(p.title)}</h1>${head}</div>
+        <div class="staff">${notation(rows,indices)}</div>
+        <div class="folio-foot"><span>左侧数字对应底稿原行　　↳ 续行</span><span>${j+1} / ${sheets.length}</span></div>
+      </section>`).join('');
+    }).join('');
+  }
+  function html(title,folios){
+    return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+      <meta name="viewport" content="width=774">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+      <title>${e(title)} · 并谱</title><style>${css}
+      @media screen{body{margin:0;padding:22px;background:#e8e5e3}.folio{padding:26px;width:752px;height:1052px;box-sizing:border-box;box-shadow:0 3px 15px #0001;margin:0 auto 20px}}
+      </style></head><body>${folios}</body></html>`;
+  }
+  globalThis.PartSheet=Object.freeze({e,colors,role,css,legend,notation,context,pages,html});
+})();
+
+</script>
+<script>
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const F=PartSheet,{e}=F,B=PartBook,L=PartLayout;
+  const shared=document.createElement('style');
+  shared.textContent=F.css;document.head.append(shared);
+  const options=(items,value)=>items.map(([v,label])=>`<option value="${v}" ${String(v)===String(value)?'selected':''}>${e(label)}</option>`).join('');
+  const range=n=>Array.from({length:n},(_,i)=>i);
+  const capos=range(12).map(i=>[i,i?'夹 '+i+' 品':'不夹']);
+  $('origin').innerHTML=options(range(12).map(i=>[i,i?'夹 '+i+' 品的指法':'实音和弦']),0);
+  $('key').innerHTML=options(range(13).map(i=>[i-6,i===6?'原调':(i>6?'+':'')+(i-6)+' 半音']),0);
+  let ready=null,problem=null,dirty=false,view='all',prepared=false,timer,sourceLabel='';
+  function dialog(title,body,buttons=''){
+    $('dtitle').textContent=title;
+    $('body').innerHTML=body;$('body').scrollTop=0;
+    $('error').textContent='';$('buttons').innerHTML=buttons;
+    $('buttons').hidden=!buttons;
+    if(!$('dialog').open)$('dialog').showModal();
+  }
+  const close=()=>$('dialog').close();
+  $('close').onclick=close;
+  function read(){
+    return {
+      format:'partbook/1',title:$('title').value,origin:Number($('origin').value),
+      key:Number($('key').value),text:$('lyrics').value,
+      parts:[...$('parts').children].map(row=>({
+        name:row.querySelector('input').value,
+        capo:Number(row.querySelector('[data-capo]').value),
+        spelling:row.querySelector('[data-spell]').value
+      }))
+    };
+  }
+  function renderParts(parts){
+    $('parts').innerHTML=parts.map((p,i)=>`<div class="speaker">
+      <b style="color:${F.colors[i]}">${i+1}</b>
+      <input aria-label="乐手 ${i+1} 名称" maxlength="32" value="${e(p.name)}" autocomplete="off">
+      <select data-capo aria-label="乐手 ${i+1} 夹位" ${i?'':'disabled'}>${options(i?capos:[[0,'实音']],p.capo)}</select>
+      <select data-spell aria-label="乐手 ${i+1} 音名偏好">${options([['sharp','♯ 升'],['flat','♭ 降']],p.spelling)}</select>
+      <button aria-label="移除乐手 ${i+1}" data-remove="${i}" ${i?'':'disabled'}>×</button></div>`).join('');
+    $('add').disabled=parts.length>=5;
+  }
+  function fill(project,label){
+    $('title').value=project.title;$('origin').value=project.origin;$('key').value=project.key;
+    $('lyrics').value=project.text;$('lyrics').scrollTop=0;
+    renderParts(project.parts);dirty=false;view='all';sourceLabel=label;render();
+  }
+  function choices(p){
+    return [['all','合奏对照'],...p.parts.map((part,i)=>[i,part.name+' · '+F.role(part,i)])];
+  }
+  function preview(){
+    if(!ready)return;
+    const staff=$('staff');
+    const active=view==='all'?range(ready.project.parts.length):[Number(view)];
+    const width=Math.floor($('note').parentElement.clientWidth-
+      parseFloat(getComputedStyle(staff).marginLeft)-parseFloat(getComputedStyle(staff).marginRight));
+    $('note').innerHTML=F.legend(ready,active);
+    const rows=L.layout(ready,active,Math.max(180,width));
+    staff.innerHTML=F.notation(rows,active);
+  }
+  function invalidate(){
+    prepared=false;ready=null;problem=null;
+    $('issue').disabled=$('save').disabled=$('view').disabled=true;
+    $('print').replaceChildren();$('staff').replaceChildren();$('note').replaceChildren();
+    $('fault').hidden=true;
+  }
+  function redraw(){
+    try{preview();}catch(err){showError(err);}
+  }
+  function showError(err){
+    invalidate();problem=err;
+    $('fault').hidden=false;$('fault').querySelector('p').textContent=err.message;
+    $('locate').hidden=!err.line;
+    $('stats').textContent='待修正';
+  }
+  function render(){
+    clearTimeout(timer);
+    const p=read();
+    $('state').textContent=dirty?'有未保存修改':sourceLabel;
+    $('title').style.setProperty('--w',Math.max(4,Math.min(19,[...p.title].reduce((w,x)=>w+(x.charCodeAt(0)<128?.61:1),1)))+'em');
+    prepared=false;$('print').replaceChildren();
+    try{
+      ready=B.arrange(p);problem=null;
+      $('fault').hidden=true;
+      $('issue').disabled=$('save').disabled=$('view').disabled=false;
+      $('view').innerHTML=options(choices(ready.project),view);
+      $('stats').textContent=ready.lines.length+' 行 · '+ready.count+' 处和弦';
+      preview();
+    }catch(err){showError(err);}
+  }
+  function update(){
+    dirty=true;
+    if($('lyrics').value.length>5000){
+      invalidate();$('stats').textContent='正在分行…';
+      $('state').textContent='有未保存修改';
+      clearTimeout(timer);timer=setTimeout(render,160);
+    }else render();
+  }
+  $('parts').oninput=$('title').oninput=$('origin').onchange=$('key').onchange=$('lyrics').oninput=update;
+  $('add').onclick=()=>{
+    const p=read();if(p.parts.length>=5)return;
+    const next=p.parts.length;
+    let name='乐手 '+(next+1);
+    while(p.parts.some(v=>v.name===name))name+='A';
+    renderParts([...p.parts,{name,capo:0,spelling:'sharp'}]);update();
+    const el=$('parts').lastElementChild.querySelector('input');el.focus();el.select();
+  };
+  $('parts').onclick=event=>{
+    const button=event.target.closest('[data-remove]');
+    if(!button||button.disabled)return;
+    const p=read();p.parts.splice(Number(button.dataset.remove),1);
+    view='all';renderParts(p.parts);update();$('add').focus();
+  };
+  $('view').onchange=()=>{view=$('view').value;redraw();};
+  $('locate').onclick=()=>{
+    if(!problem?.line)return;
+    const area=$('lyrics'),lines=area.value.split('\n');
+    const before=lines.slice(0,problem.line-1).join('\n');
+    const col=Array.from(lines[problem.line-1]||'').slice(0,problem.column-1).join('').length;
+    const pos=before.length+(problem.line>1?1:0)+col;
+    area.focus();area.setSelectionRange(pos,pos+1);
+    area.scrollTop=Math.max(0,area.scrollHeight*((problem.line-1)/lines.length)-area.clientHeight/2);
+  };
+  function download(name,body,mime){
+    const a=document.createElement('a'),url=URL.createObjectURL(new Blob([body],{type:mime+';charset=utf-8'}));
+    a.href=url;a.download='并谱-'+name.replace(/[<>:"/\\|?*]/g,'_');
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  $('save').onclick=()=>{
+    if(!ready)return;
+    const p=ready.project;
+    download(p.title+'.json',JSON.stringify(p,null,2),'application/json');
+    // Browser download completion or cancellation is not observable.
+    $('state').textContent='已请求下载';
+  };
+  function demo(){
+    dialog('还原示例','<p>当前底稿及乐手设置将被替换。需要保留修改时，请先下载底稿。</p>',
+      '<button id="cancel">取消</button><button id="confirm" class="accent">载入末班渡船</button>');
+    $('confirm').onclick=()=>{fill(B.data(),'原创示例');close();};
+    $('cancel').onclick=close;
+  }
+  $('demo').onclick=demo;
+  $('file').onclick=()=>{
+    dialog('打开本地底稿',`<p>选择并谱工程 JSON 或 UTF-8 的 TXT 文件。文本格式支持方括号和弦和「# 段名」。每次打开替换当前稿，请先保存修改。</p>
+      <input id="upload" type="file" accept=".json,.txt" aria-label="底稿文件">
+      <label id="sourceChoice" hidden>文本写法<select id="inKind"><option value="">请选择实音或指法</option>${$('origin').innerHTML}</select></label>
+      <div id="ready"></div>`,
+      '<button id="cancel">取消</button><button class="accent" id="confirm" disabled>替换当前稿</button>');
+    let payload=null,seq=0;
+    $('cancel').onclick=close;
+    function describe(){
+      const isText=payload?.plain;
+      $('sourceChoice').hidden=!isText;
+      $('confirm').disabled=!payload||(isText&&$('inKind').value==='');
+      $('ready').textContent=payload?payload.project.title+' · '+payload.count+' 处和弦。'+
+        (isText?'沿用当前乐手，恢复原调。请选择底稿写法。':'同时导入乐手及移调设置。'):'';
+    }
+    $('inKind').onchange=describe;
+    $('upload').onchange=async ev=>{
+      const field=ev.currentTarget,f=field.files[0],task=++seq;
+      payload=null;describe();$('error').textContent='';$('inKind').value='';
+      if(!f)return;
+      const current=()=>task===seq&&field.isConnected&&$('dialog').open;
+      try{
+        if(f.size>1024*1024)throw Error('只支持 1 MB 内的底稿。');
+        const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+        if(!current())return;
+        const plain=/\.txt$/i.test(f.name);
+        if(!plain&&!/\.json$/i.test(f.name))throw Error('请使用 TXT 或 JSON 文件。');
+        const project=plain?{...read(),title:f.name.slice(0,-4),text,key:0,origin:0}:JSON.parse(text);
+        payload={...B.arrange(project),plain};describe();
+      }catch(err){
+        if(current())$('error').textContent=err instanceof TypeError?'请另存为 UTF-8 文件。':err.message;
+      }
+    };
+    $('confirm').onclick=()=>{
+      if(!payload||$('confirm').disabled)return;
+      if(payload.plain)payload.project.origin=Number($('inKind').value);
+      fill(payload.project,payload.plain?'文本底稿':'本地底稿');close();
+    };
+  };
+  function prepare(mode){
+    if(!ready)return false;
+    $('print').innerHTML=F.pages(ready,mode);prepared=true;
+    return true;
+  }
+  $('issue').onclick=()=>{
+    if(!ready)return;
+    dialog('发谱与打印',`<p>一位乐手一份，或打印所有声部上下对照的合奏谱。每页都有乐手、夹位、曲名及底稿行号。</p>
+      <label>选择范围<select id="mode">${options([['each','整套分谱 · 每人另起一页'],...choices(ready.project)],view==='all'?'each':view)}</select></label>
+      <div id="ready"></div><p>离线谱是只读 HTML，专供 A4 纵向。保存 PDF 请用打印对话框，建议关闭额外页眉页脚。发出前请核对歌词和夹位。</p>`,
+      '<button id="sheet">下载离线谱</button><button id="paper" class="accent">打印或存为 PDF</button>');
+    const change=()=>{
+      $('error').textContent='';$('sheet').disabled=$('paper').disabled=true;
+      $('ready').textContent='';
+      try{
+        if(!prepare($('mode').value))return;
+        $('ready').textContent=F.context(ready.project)+'　·　共 '+$('print').children.length+' 页';
+        $('sheet').disabled=$('paper').disabled=false;
+      }catch(err){$('error').textContent=err.message;}
+    };
+    $('mode').onchange=change;change();
+    $('sheet').onclick=()=>{
+      const title=ready.project.title;
+      const mode=$('mode').value,i=Number(mode),p=ready.project.parts[i];
+      const label=mode==='each'?'整套分谱':mode==='all'?'合奏对照':(i+1)+'-'+p.name+'-'+F.role(p,i);
+      download(title+'-'+label+'.html',F.html(title,$('print').innerHTML),'text/html');
+    };
+    $('paper').onclick=()=>window.print();
+  };
+  $('dialog').onclose=()=>{prepared=false;$('print').replaceChildren();};
+  window.addEventListener('beforeprint',()=>{
+    if(!prepared&&ready)prepare(view);
+  });
+  window.addEventListener('afterprint',()=>{
+    if(!$('dialog').open){prepared=false;$('print').replaceChildren();}
+  });
+  function guide(){
+    dialog('底稿怎么写',`<h3>让和弦紧靠对应的第一个字</h3><pre># 过门\n[D/F#]风来 [G]叶落\n[Em7][A7] | [D6/9] | [N.C.]</pre>
+      <p>每个和弦单独写在半角方括号里。行首用井号和空格标记段落。其余文字按歌词显示，裸写的和弦不会换调。花括号指令、六线谱和完整 ChordPro 请先转换。</p>
+      <h3>先选底稿写法，再看乐手夹位</h3>
+      <p>如果底稿夹 2 品写 [Em/G]，实音是 F#m/A。吉他夹 4 品读 Dm/F。改变「全曲移调」会同时改变每人的实音，改变单独乐手的夹位只调整该行指法。只支持全弦夹。</p>
+      <h3>和弦记号</h3>
+      <p>大写 A–G，加一个可选的升降号。支持大、小、七、九、六九、挂留、减、增、add 等常用和弦，低音写在斜线后。示例有 Bbmaj7、F#m7、C6/9/E、G7(b9) 和 N.C.。每人可偏好升号或降号，同音异名由此统一。</p>
+      <h3>文件与限额</h3>
+      <p>每行最多 360 字和 40 个和弦，共 400 行、1,500 个和弦。JSON 保存可编辑底稿和乐手设置，TXT 仅载入方括号文本。关闭后页面不会保留修改。</p>`);
+  }
+  $('guide').onclick=$('notation').onclick=guide;
+  let width=0;
+  new ResizeObserver(([entry])=>{
+    const next=Math.floor(entry.contentRect.width);
+    if(next&&next!==width){width=next;redraw();}
+  }).observe(document.querySelector('.paper'));
+  fill(B.data(),'原创示例');
+})();
+
+</script>
+</body></html>
+<!--
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 phonru
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->
